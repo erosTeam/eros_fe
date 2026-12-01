@@ -62,7 +62,7 @@ dependencies:
   # 图片保存
   image_gallery_saver_plus: ^4.0.1
   # 滑动删除
-  flutter_slidable: ^4.0.0
+  flutter_slidable: ^5.2.0
   scrollable_positioned_list: ^0.3.2
   reorderables: ^0.6.0
   basic_utils: ^5.2.2
