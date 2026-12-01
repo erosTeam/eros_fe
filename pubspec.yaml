@@ -155,7 +155,7 @@ dependencies:
 #  google_ml_kit: ^0.18.0
   google_mlkit_barcode_scanning: ^0.14.1
 #  google_mlkit_translation: ^0.3.0
-  google_mlkit_language_id: ^0.13.0
+  google_mlkit_language_id: ^1.0.3
   flutter_custom_license_page: ^0.0.3
   flutter_list_view: ^1.1.18
   preload_page_view: ^0.2.0
