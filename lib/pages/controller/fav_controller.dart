@@ -37,18 +37,30 @@ class FavController extends GetxController {
         : await _showAddFavList(context, favList);
   }
 
-  Future<void> _getFavaddInfo(String gid, String token) async {
-    final favAdd = await galleryGetFavorite(gid, token);
-    final favNote = favAdd.favNote ?? '';
-    _favnoteController.text = favNote;
-    final favcats = favAdd.favcats;
-    final selectFav = favAdd.selectFavcat;
-    final fav = int.tryParse(selectFav ?? '0') ?? 0;
-    _fixedExtentScrollController.animateToItem(
-      fav,
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.ease,
-    );
+  int _favPopupLoadSeq = 0;
+
+  Future<void> _getFavaddInfo(String gid, String token, int loadSeq) async {
+    try {
+      final favAdd = await galleryGetFavorite(gid, token);
+      if (loadSeq != _favPopupLoadSeq) {
+        return;
+      }
+      final favNote = favAdd.favNote ?? '';
+      if (_favnoteController.text.isEmpty) {
+        _favnoteController.text = favNote;
+      }
+      final selectFav = favAdd.selectFavcat;
+      final fav = int.tryParse(selectFav ?? '0') ?? 0;
+      if (_fixedExtentScrollController.hasClients) {
+        _fixedExtentScrollController.animateToItem(
+          fav,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.ease,
+        );
+      }
+    } catch (e) {
+      logger.w('load favorite popup failed: $e');
+    }
   }
 
   /// 添加收藏 Picker 形式
@@ -240,7 +252,8 @@ class FavController extends GetxController {
     }
 
     // 异步获取原note信息等
-    _getFavaddInfo(gid, token);
+    final loadSeq = ++_favPopupLoadSeq;
+    _getFavaddInfo(gid, token, loadSeq);
 
     // diaolog 获取选择结果
     Favcat? result;
@@ -248,6 +261,8 @@ class FavController extends GetxController {
       result = await showFavListDialog(context, favList);
     } catch (e, stack) {
       logger.e('$e\n$stack');
+    } finally {
+      _favPopupLoadSeq++;
     }
 
     logger.t('$result  ${result.runtimeType}');
