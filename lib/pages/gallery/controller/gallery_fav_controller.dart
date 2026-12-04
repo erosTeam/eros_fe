@@ -5,6 +5,7 @@ import 'package:eros_fe/common/service/ehsetting_service.dart';
 import 'package:eros_fe/extension.dart';
 import 'package:eros_fe/generated/l10n.dart';
 import 'package:eros_fe/network/api.dart';
+import 'package:eros_fe/network/favorite_mutation.dart';
 import 'package:eros_fe/pages/controller/fav_controller.dart';
 import 'package:eros_fe/pages/gallery/controller/gallery_page_controller.dart';
 import 'package:eros_fe/pages/item/controller/galleryitem_controller.dart';
@@ -107,22 +108,17 @@ class GalleryFavController extends GetxController {
         _pageState.galleryProvider?.token ?? '',
         _lastFavcat,
       );
+      _pageState.galleryProvider = _pageState.galleryProvider
+          ?.copyWith(favcat: _lastFavcat.oN, favTitle: _favTitleFromProfile.oN);
       setFav(_lastFavcat, _favTitleFromProfile);
       _removeGalleryCache();
+      return true;
     } catch (e) {
+      showToast(favoriteMutationMessage(e));
       return false;
     } finally {
       isLoading = false;
-      _favTitle.value = _favTitleFromProfile;
-      _favcat.value = _lastFavcat;
-      _pageState.galleryProvider
-          ?.copyWith(favcat: favcat.oN, favTitle: _favTitleFromProfile.oN);
-      if (isRegItemController) {
-        _itemController.setFavTitleAndFavcat(
-            favTitle: favTitle, favcat: favcat);
-      }
     }
-    return true;
   }
 
   /// 点击收藏按钮处理
@@ -173,8 +169,8 @@ class GalleryFavController extends GetxController {
         setFav(favcat, favTitle);
         _removeGalleryCache();
       }
-    } catch (e, stack) {
-      showToast('$e\n$stack');
+    } catch (e) {
+      showToast(favoriteMutationMessage(e));
     } finally {
       isLoading = false;
     }
@@ -195,8 +191,8 @@ class GalleryFavController extends GetxController {
       _pageState.galleryProvider =
           _pageState.galleryProvider?.copyWith(favcat: ''.oN, favTitle: ''.oN);
       setFav(favcat, favTitle);
-    } catch (e, stack) {
-      showToast('$e\n$stack');
+    } catch (e) {
+      showToast(favoriteMutationMessage(e));
     } finally {
       isLoading = false;
     }
